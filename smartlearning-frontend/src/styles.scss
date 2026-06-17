@@ -1,0 +1,288 @@
+// ==========================================================================
+// SmartLearning theme — Sky Blue
+// ==========================================================================
+
+// ---- Bootstrap variable overrides (must precede the Bootstrap import) ----
+$primary:       #0EA5E9; // sky-500 — main brand color
+$secondary:     #64748B; // slate
+$success:       #16A34A;
+$info:          #38BDF8; // sky-400
+$warning:       #F59E0B;
+$danger:        #DC2626;
+$light:         #F0F9FF; // sky-50
+$dark:          #0C4A6E; // sky-900
+
+$body-bg:       #F4FAFD;
+$body-color:    #0F2A3A;
+
+$font-family-sans-serif: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+$font-family-base: $font-family-sans-serif;
+
+$border-radius:        0.6rem;
+$border-radius-sm:     0.4rem;
+$border-radius-lg:     0.9rem;
+
+$card-border-radius:   $border-radius-lg;
+$card-border-color:    #DCEEF9;
+$card-box-shadow:      0 2px 14px rgba(14, 165, 233, 0.07);
+
+$navbar-padding-y:     0.85rem;
+
+$btn-border-radius:    0.55rem;
+$btn-font-weight:      600;
+
+$input-border-radius:  0.5rem;
+$input-border-color:   #CFE7F5;
+$input-focus-border-color: $primary;
+$input-focus-box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.15);
+
+$badge-font-weight: 600;
+
+@import "bootstrap/scss/bootstrap";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+// ---- Custom design tokens ------------------------------------------------
+:root {
+  --sl-sky-50:  #F0F9FF;
+  --sl-sky-100: #E0F2FE;
+  --sl-sky-200: #BAE6FD;
+  --sl-sky-300: #7DD3FC;
+  --sl-sky-400: #38BDF8;
+  --sl-sky-500: #0EA5E9;
+  --sl-sky-600: #0284C7;
+  --sl-sky-700: #0369A1;
+  --sl-sky-800: #075985;
+  --sl-sky-900: #0C4A6E;
+  --sl-accent:  #FB923C; // warm coral-orange accent for contrast
+  --sl-surface: #FFFFFF;
+  --sl-shadow:  0 4px 24px rgba(14, 116, 144, 0.08);
+}
+
+// ---- Base ------------------------------------------------------------------
+html, body {
+  height: 100%;
+}
+
+body {
+  background: linear-gradient(180deg, #F4FAFD 0%, #EAF6FD 100%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sl-sky-900);
+}
+
+a {
+  text-decoration: none;
+}
+
+// ---- App shell --------------------------------------------------------------
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  padding: 1.75rem 0 3rem;
+}
+
+// ---- Navbar -------------------------------------------------------------------
+.sl-navbar {
+  background: linear-gradient(135deg, var(--sl-sky-600) 0%, var(--sl-sky-500) 60%, var(--sl-sky-400) 100%);
+  box-shadow: 0 2px 16px rgba(2, 132, 199, 0.25);
+}
+
+.sl-navbar .navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-size: 1.25rem;
+  color: #fff !important;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sl-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-weight: 500;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.85rem !important;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.sl-navbar .nav-link.active,
+.sl-navbar .nav-link:hover {
+  color: #fff !important;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.sl-navbar .navbar-text,
+.sl-navbar .btn-link {
+  color: #fff;
+}
+
+// ---- Cards --------------------------------------------------------------------
+.card {
+  border: 1px solid var(--sl-sky-100);
+}
+
+.card-hover {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgba(14, 165, 233, 0.14);
+}
+
+// ---- Hero / page header ---------------------------------------------------------
+.page-header {
+  background: linear-gradient(120deg, var(--sl-sky-600), var(--sl-sky-400));
+  color: #fff;
+  border-radius: $border-radius-lg;
+  padding: 1.75rem 1.75rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--sl-shadow);
+}
+
+.page-header h1, .page-header h2 {
+  color: #fff;
+}
+
+.page-header .lead {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+// ---- Badges / role chips ----------------------------------------------------
+.role-badge {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.3rem 0.6rem;
+}
+
+.role-MASTER   { background-color: #0C4A6E !important; color: #fff; }
+.role-ADMIN    { background-color: #0284C7 !important; color: #fff; }
+.role-LECTURER { background-color: #38BDF8 !important; color: #062840; }
+.role-STUDENT  { background-color: #BAE6FD !important; color: #075985; }
+.role-USER     { background-color: #CBD5E1 !important; color: #334155; }
+
+// ---- Sidebar ------------------------------------------------------------------
+.sl-sidebar {
+  background: var(--sl-surface);
+  border-right: 1px solid var(--sl-sky-100);
+  min-height: calc(100vh - 64px);
+}
+
+.sl-sidebar .nav-link {
+  color: var(--sl-sky-900);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sl-sidebar .nav-link.active {
+  background-color: var(--sl-sky-50);
+  color: var(--sl-sky-600);
+  font-weight: 700;
+}
+
+.sl-sidebar .nav-link:hover {
+  background-color: var(--sl-sky-50);
+}
+
+// ---- Misc ---------------------------------------------------------------------
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--sl-sky-700);
+}
+
+.empty-state i {
+  font-size: 2.75rem;
+  color: var(--sl-sky-300);
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.brand-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.5rem;
+  background: rgba(255,255,255,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+}
+
+.spinner-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(240, 249, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.toast-container-fixed {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 2100;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.text-sky {
+  color: var(--sl-sky-600) !important;
+}
+
+.bg-sky-50 {
+  background-color: var(--sl-sky-50) !important;
+}
+
+.fw-semibold {
+  font-weight: 600;
+}
+
+// ---- Auth pages ----------------------------------------------------------------
+.auth-wrap {
+  min-height: calc(100vh - 3rem);
+  padding: 2rem 0;
+}
+
+.auth-mark {
+  width: 56px;
+  height: 56px;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--sl-sky-500), var(--sl-sky-300));
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.3);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+

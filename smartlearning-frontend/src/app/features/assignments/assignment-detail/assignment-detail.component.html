@@ -1,0 +1,203 @@
+@if (loading) {
+  <div class="text-center py-5">
+    <span class="spinner-border text-primary"></span>
+  </div>
+} @else if (assignment) {
+  <div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3">
+    <div>
+      <span class="badge bg-light text-sky mb-2">{{ assignment.courseCode }}</span>
+      @if (!assignment.published) {
+        <span class="badge text-bg-secondary mb-2 ms-1">Draft</span>
+      }
+      <h1 class="h3 mb-1">{{ assignment.title }}</h1>
+      <p class="lead mb-1">{{ assignment.description || 'No description provided.' }}</p>
+      <p class="mb-0 small">
+        <i class="bi bi-calendar-event me-1"></i>Due {{ assignment.dueDate | date: 'medium' }}
+        @if (assignment.overdue) {
+          <span class="badge text-bg-danger ms-2">Past due</span>
+        }
+        <span class="mx-2">·</span>
+        <i class="bi bi-person me-1"></i>{{ assignment.lecturerName }}
+      </p>
+    </div>
+
+    @if (auth.hasAnyRole('MASTER', 'ADMIN', 'LECTURER')) {
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light fw-semibold" [routerLink]="['/assignments', assignment.id, 'edit']">
+          <i class="bi bi-pencil me-1"></i> Edit
+        </a>
+        <button class="btn btn-outline-light fw-semibold" (click)="deleteAssignment()">
+          <i class="bi bi-trash me-1"></i> Delete
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (auth.hasAnyRole('STUDENT')) {
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Submit your work</h2>
+
+        <form [formGroup]="form" (ngSubmit)="submitWork()" novalidate>
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="file">File</label>
+            <input
+              id="file"
+              type="file"
+              class="form-control"
+              (change)="onFileSelected($event)"
+              [class.is-invalid]="submitted && !selectedFile"
+            />
+            @if (submitted && !selectedFile) {
+              <div class="invalid-feedback">Choose a file to submit.</div>
+            }
+            @if (selectedFile) {
+              <div class="form-text">
+                <i class="bi bi-paperclip me-1"></i>{{ selectedFile.name }}
+                ({{ (selectedFile.size / 1024).toFixed(0) }} KB)
+              </div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold" for="comment">
+              Note to lecturer <span class="text-muted fw-normal">(optional)</span>
+            </label>
+            <textarea id="comment" class="form-control" rows="2" formControlName="comment"></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary fw-semibold" [disabled]="uploading">
+            @if (uploading) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            <i class="bi bi-upload me-1"></i> Submit
+          </button>
+
+          @if (assignment.overdue) {
+            <span class="text-danger small ms-2">
+              <i class="bi bi-exclamation-triangle me-1"></i>This assignment is past due — you can still submit, but it will be marked late.
+            </span>
+          }
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Your submission history</h2>
+
+        @if (mySubmissionsLoading) {
+          <div class="text-center py-3">
+            <span class="spinner-border text-primary"></span>
+          </div>
+        } @else if (mySubmissions.length === 0) {
+          <div class="empty-state py-4">
+            <i class="bi bi-inbox"></i>
+            <p class="mb-0">You haven't submitted anything for this assignment yet.</p>
+          </div>
+        } @else {
+          <div class="list-group">
+            @for (s of mySubmissions; track s.id) {
+              <div class="list-group-item d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="fw-semibold">{{ s.fileName }}</span>
+                    @if (s.reviewed) {
+                      <span class="badge text-bg-success">Reviewed</span>
+                    } @else {
+                      <span class="badge text-bg-info">Submitted</span>
+                    }
+                    @if (s.late) {
+                      <span class="badge text-bg-danger">Late</span>
+                    }
+                  </div>
+                  @if (s.comment) {
+                    <p class="text-muted small mb-1">"{{ s.comment }}"</p>
+                  }
+                  <p class="text-muted small mb-0">
+                    <i class="bi bi-calendar me-1"></i>{{ s.submittedAt | date: 'medium' }}
+                  </p>
+                </div>
+                <a class="btn btn-sm btn-outline-primary" [href]="s.downloadUrl" target="_blank" rel="noopener">
+                  <i class="bi bi-download me-1"></i> Download
+                </a>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (auth.hasAnyRole('LECTURER', 'ADMIN', 'MASTER')) {
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 mb-0">Submissions</h2>
+          <span class="badge bg-sky-50 text-sky">{{ submissions.length }} total</span>
+        </div>
+
+        @if (submissionsLoading) {
+          <div class="text-center py-4">
+            <span class="spinner-border text-primary"></span>
+          </div>
+        } @else if (submissions.length === 0) {
+          <div class="empty-state py-4">
+            <i class="bi bi-inbox"></i>
+            <p class="mb-0">No students have submitted work yet.</p>
+          </div>
+        } @else {
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>File</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of submissions; track s.id) {
+                  <tr>
+                    <td>{{ s.studentName }}</td>
+                    <td class="text-muted">{{ s.fileName }}</td>
+                    <td class="text-muted">
+                      {{ s.submittedAt | date: 'medium' }}
+                      @if (s.late) {
+                        <span class="badge text-bg-danger ms-1">Late</span>
+                      }
+                    </td>
+                    <td>
+                      @if (s.reviewed) {
+                        <span class="badge text-bg-success">Reviewed</span>
+                      } @else {
+                        <span class="badge text-bg-info">Pending review</span>
+                      }
+                    </td>
+                    <td class="text-end">
+                      <a class="btn btn-sm btn-outline-primary me-1" [href]="s.downloadUrl" target="_blank" rel="noopener">
+                        <i class="bi bi-download"></i>
+                      </a>
+                      @if (!s.reviewed) {
+                        <button class="btn btn-sm btn-outline-success" (click)="markReviewed(s)">
+                          <i class="bi bi-check-lg me-1"></i> Mark reviewed
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+} @else {
+  <div class="empty-state">
+    <i class="bi bi-exclamation-triangle"></i>
+    <p class="mb-0">Assignment not found.</p>
+  </div>
+}

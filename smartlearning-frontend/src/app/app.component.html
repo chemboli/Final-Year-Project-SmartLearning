@@ -1,0 +1,14 @@
+<div class="app-shell">
+  @if (auth.isLoggedIn()) {
+    <app-navbar></app-navbar>
+  }
+
+  <main class="app-main">
+    <div class="container-fluid px-3 px-lg-4">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <app-toast-container></app-toast-container>
+  <app-confirm-dialog></app-confirm-dialog>
+</div>
